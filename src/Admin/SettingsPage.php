@@ -213,7 +213,7 @@ class SettingsPage {
                     <?php elseif (!$has_content): ?>
                         <br><span style="color:#666;">No content files found yet. A sample file was created for you at <code><?php echo esc_html(basename(dirname($sample_file)) . '/' . basename($sample_file)); ?></code> during activation.</span>
                     <?php else: ?>
-                        <br><span style="color:green;">✅ <?php echo number_format(count(glob($content_dir . '/*/*.md'))); ?> content files detected!</span>
+                        <br><span style="color:green;">✅ <?php echo esc_html(number_format(count(glob($content_dir . '/*/*.md')))); ?> content files detected!</span>
                     <?php endif; ?>
                 </li>
                 <li><strong>Enable content delivery</strong> below and select your post types.</li>
@@ -225,7 +225,7 @@ class SettingsPage {
                 <pre style="background:#fff;padding:12px;border-radius:4px;border:1px solid #ddd;margin-top:8px;font-size:12px;line-height:1.6;overflow-x:auto;">---
 title: "My First Post"
 slug: "my-first-post"
-date: "<?php echo current_time('Y-m-d H:i:s'); ?>"
+date: "<?php echo esc_html(current_time('Y-m-d H:i:s')); ?>"
 status: "publish"
 categories:
   - "General"
@@ -262,7 +262,7 @@ Supports headings, lists, links, images, and more.</pre>
         $checked = !empty($options[$field]);
         ?>
         <label>
-            <input type="checkbox" name="<?php echo self::OPTION_NAME; ?>[<?php echo esc_attr($field); ?>]" value="1" <?php checked($checked); ?>>
+            <input type="checkbox" name="<?php echo esc_attr(self::OPTION_NAME); ?>[<?php echo esc_attr($field); ?>]" value="1" <?php checked($checked); ?>>
             <?php echo esc_html($args['description'] ?? ''); ?>
         </label>
         <?php
@@ -281,9 +281,9 @@ Supports headings, lists, links, images, and more.</pre>
             86400 => '24 hours',
         ];
         ?>
-        <select name="<?php echo self::OPTION_NAME; ?>[cache_ttl]">
+        <select name="<?php echo esc_attr(self::OPTION_NAME); ?>[cache_ttl]">
             <?php foreach ($presets as $seconds => $label): ?>
-                <option value="<?php echo $seconds; ?>" <?php selected($value, $seconds); ?>>
+                <option value="<?php echo esc_attr($seconds); ?>" <?php selected($value, $seconds); ?>>
                     <?php echo esc_html($label); ?>
                 </option>
             <?php endforeach; ?>
@@ -331,21 +331,25 @@ Supports headings, lists, links, images, and more.</pre>
             // Show directory name in parentheses if it differs
             $dir_name = ($type === 'post') ? 'posts' : (($type === 'page') ? 'pages' : $type);
             $has_dir = defined('PRAISON_CONTENT_DIR') && is_dir(PRAISON_CONTENT_DIR . '/' . $dir_name);
-            $dir_info = $has_dir ? '' : ' <span style="color:#999;">(no directory yet)</span>';
+            $dir_status_color = '#999';
+            $dir_status_text  = '(no directory yet)';
             if ($has_dir) {
                 $count = count(glob(PRAISON_CONTENT_DIR . '/' . $dir_name . '/*.md'));
-                $dir_info = $count > 0 ? " <span style=\"color:green;\">({$count} files)</span>" : ' <span style="color:#999;">(empty)</span>';
+                if ($count > 0) {
+                    $dir_status_color = 'green';
+                    $dir_status_text  = "({$count} files)";
+                } else {
+                    $dir_status_color = '#999';
+                    $dir_status_text  = '(empty)';
+                }
             }
             
-            printf(
-                '<label style="display:block;margin-bottom:6px;"><input type="checkbox" name="%s[post_types][]" value="%s" %s> <strong>%s</strong> <code style="font-size:11px;color:#666;">%s/</code>%s</label>',
-                self::OPTION_NAME,
-                esc_attr($type),
-                checked($checked, true, false),
-                esc_html($label),
-                esc_html($dir_name),
-                $dir_info
-            );
+            echo '<label style="display:block;margin-bottom:6px;">'
+                . '<input type="checkbox" name="' . esc_attr(self::OPTION_NAME) . '[post_types][]" value="' . esc_attr($type) . '" ' . checked($checked, true, false) . '> '
+                . '<strong>' . esc_html($label) . '</strong> '
+                . '<code style="font-size:11px;color:#666;">' . esc_html($dir_name) . '/</code> '
+                . '<span style="color:' . esc_attr($dir_status_color) . ';">' . esc_html($dir_status_text) . '</span>'
+                . '</label>';
         }
         echo '</fieldset>';
         echo '<p class="description">Select which content types to serve from Markdown files. New types are auto-detected from subdirectories in your content folder.</p>';
@@ -375,7 +379,7 @@ Supports headings, lists, links, images, and more.</pre>
                         
                         $types[$d] = [
                             'has_index'   => file_exists($index_file),
-                            'index_date'  => file_exists($index_file) ? date('Y-m-d H:i:s', filemtime($index_file)) : null,
+                            'index_date'  => file_exists($index_file) ? gmdate('Y-m-d H:i:s', filemtime($index_file)) : null,
                             'index_size'  => file_exists($index_file) ? size_format(filesize($index_file)) : null,
                             'index_count' => $index_count,
                             'file_count'  => $md_count,
@@ -401,11 +405,11 @@ Supports headings, lists, links, images, and more.</pre>
         
         if ($all_synced && $total_indexed > 0) {
             echo '<div style="background:#d4edda;border:1px solid #28a745;border-radius:4px;padding:8px 12px;max-width:600px;margin-bottom:10px;">';
-            echo '✅ <strong>' . number_format($total_indexed) . ' entries indexed</strong> across ' . count($types) . ' content type(s). Everything is up to date.';
+            echo '✅ <strong>' . esc_html(number_format($total_indexed)) . ' entries indexed</strong> across ' . esc_html((string) count($types)) . ' content type(s). Everything is up to date.';
             echo '</div>';
         } elseif ($total_files > 0) {
             echo '<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:4px;padding:8px 12px;max-width:600px;margin-bottom:10px;">';
-            echo '⚠️ <strong>Index needs rebuild.</strong> ' . number_format($total_files) . ' files found, ' . number_format($total_indexed) . ' indexed.';
+            echo '⚠️ <strong>Index needs rebuild.</strong> ' . esc_html(number_format($total_files)) . ' files found, ' . esc_html(number_format($total_indexed)) . ' indexed.';
             echo '</div>';
         }
         
@@ -415,13 +419,13 @@ Supports headings, lists, links, images, and more.</pre>
         foreach ($types as $type => $info) {
             echo '<tr>';
             echo '<td><strong>' . esc_html($type) . '</strong></td>';
-            echo '<td>' . number_format($info['file_count']) . '</td>';
+            echo '<td>' . esc_html(number_format($info['file_count'])) . '</td>';
             if ($info['has_index']) {
                 $status_icon = $info['in_sync'] ? '✅' : '🔄';
                 $status_text = $info['in_sync'] ? 'Up to date' : 'Needs rebuild';
                 $status_color = $info['in_sync'] ? 'green' : 'orange';
-                echo '<td>' . number_format($info['index_count']) . ' entries (' . esc_html($info['index_size']) . ')</td>';
-                echo '<td><span style="color:' . $status_color . '">' . $status_icon . ' ' . $status_text . '</span></td>';
+                echo '<td>' . esc_html(number_format($info['index_count'])) . ' entries (' . esc_html($info['index_size']) . ')</td>';
+                echo '<td><span style="color:' . esc_attr($status_color) . '">' . esc_html($status_icon . ' ' . $status_text) . '</span></td>';
                 echo '<td>' . esc_html($info['index_date']) . '</td>';
             } else {
                 echo '<td>—</td>';
@@ -457,13 +461,16 @@ Supports headings, lists, links, images, and more.</pre>
             
             <?php
             // Show index rebuild result notice
-            if (isset($_GET['index_rebuilt'])) {
-                $success = sanitize_text_field($_GET['index_rebuilt']) === '1';
+            if (
+                isset($_GET['index_rebuilt'], $_GET['_wpnonce']) &&
+                wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'praison_index_rebuilt_notice')
+            ) {
+                $success = sanitize_text_field(wp_unslash($_GET['index_rebuilt'])) === '1';
                 $class = $success ? 'notice-success' : 'notice-error';
                 $msg   = $success
                     ? '✅ Content index rebuilt successfully! Your content is ready to serve.'
                     : '❌ Index rebuild failed — check that the content directory exists and is writable.';
-                echo '<div class="notice ' . $class . ' is-dismissible"><p>' . esc_html($msg) . '</p></div>';
+                echo '<div class="notice ' . esc_attr($class) . ' is-dismissible"><p>' . esc_html($msg) . '</p></div>';
             }
             ?>
             

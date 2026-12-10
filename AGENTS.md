@@ -1,120 +1,34 @@
-# WP Git Posts - Agent Instructions
+# AGENTS.md — PraisonAI Git Posts (`praison-file-content-git`)
 
-Instructions for AI agents working on this project.
+## Overview
+- **WordPress.org Slug:** `praison-file-content-git` (https://wordpress.org/plugins/praison-file-content-git/)
+- **Main Plugin File:** `praisonpressgit.php` (do **not** rename — preserves `active_plugins` on live sites)
+- **Text Domain:** `praison-file-content-git`
+- **GitHub Repo:** `MervinPraison/praison-file-content-git` (branch `main`)
+- **Docs Site:** https://wpgit.praison.ai/
 
----
+## Version Single Source of Truth
+Keep all three identical before tagging `vX.Y.Z`:
+1. `praisonpressgit.php` header `Version: X.Y.Z`
+2. `praisonpressgit.php` constant `PRAISON_FCG_VERSION`
+3. `readme.txt` `Stable tag: X.Y.Z` + matching `= X.Y.Z =` under the single `== Changelog ==` heading
 
-## 1. Project Structure
+## WordPress Security & Quality Rules
+- Guard every PHP file with `if ( ! defined( 'ABSPATH' ) ) { exit; }`
+- Nonce verify (`check_admin_referer` / `wp_verify_nonce`) and capability check (`current_user_can`) on all admin/AJAX/REST mutations
+- Always `wp_unslash()` + sanitize inputs (`sanitize_text_field`, `absint`, `wp_kses_post`) and escape outputs (`esc_html`, `esc_attr`, `esc_url`)
+- Never commit empty `.wordpress-org/` folders or `.gitkeep` inside `.wordpress-org/`
+- Never mutate `readme.txt` inside CI workflows
 
-```
-PraisonAI-Git-Posts/
-├── praisonpressgit.php      # Main plugin file (version here)
-├── readme.txt               # WordPress.org readme
-├── version.txt              # Version number
-├── PERFORMANCE.md           # Scale guide for large deployments
-├── src/                     # PHP source code
-│   ├── Core/               # Bootstrap, Router
-│   ├── Loaders/            # PostLoader (file → WP_Post)
-│   ├── Index/              # IndexManager (incremental _index.json ops)
-│   ├── Export/             # AutoExporter (dashboard → .md → Git)
-│   ├── GitHub/             # SyncManager (Git pull/push/diff)
-│   ├── Cache/              # CacheManager, SmartCacheInvalidator
-│   ├── Parsers/            # FrontMatterParser, MarkdownParser
-│   ├── CLI/                # IndexCommand (wp praison index)
-│   └── Database/           # DB tables
-├── views/                   # Templates
-├── assets/                  # CSS, JS, images
-├── scripts/                 # Build scripts
-└── docs/                    # Documentation
-```
-
----
-
-## 2. Version Management
-
-**Single Source of Truth:** `praisonpressgit.php` line 5
-
-```php
-Version: 1.8.0
-```
-
-Also update `version.txt` and `PRAISON_VERSION` constant.
-
----
-
-## 3. Key Classes
-
-| Class | Purpose |
-|-------|---------|
-| `Bootstrap` | Plugin initialization, `posts_pre_query` injection, virtual meta filter |
-| `PostLoader` | Load/cache/filter file-based posts, register virtual meta |
-| `IndexManager` | Incremental `_index.json` updates (add, update, remove) with flock() |
-| `AutoExporter` | Dashboard → `.md` export, Git commit/push, deletion hooks |
-| `SyncManager` | Git clone/pull/push, post-pull diff detection (A/M/D/R) |
-| `CacheManager` | Transient caching (O(1) dir-mtime key) |
-| `SmartCacheInvalidator` | Cache clear on PR merge |
-| `FrontMatterParser` | YAML parser (inline arrays, bool, int, null coercion) |
-| `MarkdownParser` | Markdown → HTML (Parsedown if available) |
-| `IndexCommand` | WP-CLI `wp praison index` |
-| `SubmissionsTable` | User submissions DB table |
-
----
-
-## 4. Helper Functions
-
-```php
-// Get posts from files
-$posts = praison_get_posts(['limit' => 10]);
-
-// Clear all caches
-praison_clear_cache();
-
-// Get statistics
-$stats = praison_get_stats();
-```
-
----
-
-## 5. Content Directory
-
-Default: `wp-content/uploads/praison-content/`
-
-Override in wp-config.php:
-```php
-define('PRAISON_CONTENT_DIR', '/custom/path');
-```
-
----
-
-## 6. Release Process
-
+## Local Audit & Release Commands
+From the `wordpress-plugins` control-plane root:
 ```bash
+python3 scripts/audit.py --plugin praison-file-content-git --pcp
+./scripts/svn-dry-run.sh praison-file-content-git
+```
+From this plugin directory:
+```bash
+./release.sh --dry-run
 ./release.sh
 ```
-
----
-
-## 7. Testing Checklist
-
-- [ ] Plugin activates without errors
-- [ ] Content directories created on activation
-- [ ] `wp praison index` generates valid `_index.json`
-- [ ] Archive page `/posts/` returns 200 and lists published posts
-- [ ] Single post `/posts/{slug}/` returns 200
-- [ ] Draft posts return 404 (not leaked into archive or feed)
-- [ ] Category archive shows only posts with matching `categories` front matter
-- [ ] Tag archive shows only posts with matching `tags` front matter
-- [ ] RSS feed works, excludes drafts
-- [ ] SEO plugin reads title and excerpt meta description
-- [ ] Cache clears with `praison_clear_cache()`
-- [ ] YAML boolean `true`/`false` parsed as PHP bool (not string)
-- [ ] YAML inline array `[a, b]` parsed as PHP array
-
-## 8. Known Limitations
-
-| Area | Status |
-|------|--------|
-| WP core search (`?s=`) | ❌ File posts not in DB |
-| REST API (`/wp-json/wp/v2/`) | ❌ `show_in_rest=false` |
-| WP-CLI `wp post list` | ❌ Injection skipped in CLI context |
-| `category__in`, `tag__in` (array) | ⚠️ Only string `category_name`/`tag` supported |
+Pushing annotated tag `vX.Y.Z` triggers GitHub Actions `deploy.yml` to run CI, deploy to WordPress.org SVN, and attach the byte-identical ZIP to the GitHub Release.

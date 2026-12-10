@@ -1,11 +1,15 @@
 <?php
 /**
  * Plugin Name: PraisonAI Git Posts
+ * Plugin URI: https://wpgit.praison.ai
  * Description: Load WordPress content from files (Markdown, JSON, YAML) without database writes, with Git-based version control
  * Version: 1.9.0
+ * Requires at least: 5.0
+ * Requires PHP: 7.4
  * Author: MervinPraison
  * Author URI: https://mer.vin
- * License: GPL v2 or later
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: praison-file-content-git
  */
 
@@ -13,6 +17,7 @@ defined('ABSPATH') or die('Direct access not allowed');
 
 // Define constants
 define('PRAISON_VERSION', '1.9.0');
+define('PRAISON_FCG_VERSION', '1.9.0');
 define('PRAISON_PLUGIN_DIR', __DIR__);
 define('PRAISON_PLUGIN_URL', trailingslashit(plugins_url('', __FILE__)));
 
@@ -177,8 +182,8 @@ function praison_install() {
                         'file'       => basename($file),
                         'slug'       => $slug,
                         'title'      => $meta['title'] ?? ucwords(str_replace('-', ' ', $slug)),
-                        'date'       => $meta['date'] ?? date('Y-m-d H:i:s', filemtime($file)),
-                        'modified'   => date('Y-m-d H:i:s', filemtime($file)),
+                        'date'       => $meta['date'] ?? gmdate('Y-m-d H:i:s', filemtime($file)),
+                        'modified'   => gmdate('Y-m-d H:i:s', filemtime($file)),
                         'status'     => $meta['status'] ?? 'publish',
                         'excerpt'    => $meta['excerpt'] ?? '',
                         'categories' => $meta['categories'] ?? [],

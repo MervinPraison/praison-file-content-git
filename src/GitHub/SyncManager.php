@@ -371,6 +371,7 @@ class SyncManager {
         }
         
         if (get_option('praisonpress_qm_logging')) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Query Monitor third-party logging hook.
             do_action('qm/info', sprintf(
                 '[PraisonPress] Webhook: processed %d file change(s) from git pull',
                 count($diffOutput)

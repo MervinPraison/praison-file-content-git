@@ -178,12 +178,12 @@ class AutoExporter {
 
         // Delete the .md file.
         if ( file_exists( $md_file ) ) {
-            unlink( $md_file );
+            wp_delete_file( $md_file );
         }
         // Also try without date prefix (older export format).
         $md_file_alt = $output_dir . '/' . $post->post_name . '.md';
         if ( file_exists( $md_file_alt ) ) {
-            unlink( $md_file_alt );
+            wp_delete_file( $md_file_alt );
         }
 
         // Remove from index.

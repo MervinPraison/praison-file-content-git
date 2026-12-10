@@ -141,6 +141,7 @@ class PostLoader {
         $max_scan = apply_filters('praisonpress_max_scan_files', 500);
         if (count($files) > $max_scan) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Guarded by WP_DEBUG for large unindexed directory safeguard.
                 error_log(sprintf(
                     'PraisonPress: Refusing to scan %d files in %s without _index.json (limit: %d). Run "wp praison index" or use the Settings page to rebuild the index.',
                     count($files),
@@ -281,7 +282,7 @@ class PostLoader {
         $content = $this->parser->parse($parsed['content']);
         
         // Fallback to custom fields if main content is empty
-        if (empty(trim(strip_tags($content)))) {
+        if (empty(trim(wp_strip_all_tags($content)))) {
             if (!empty($metadata['custom_fields']['ta_content'])) {
                 $content = $metadata['custom_fields']['ta_content'];
             } elseif (!empty($metadata['custom_fields']['en_content'])) {

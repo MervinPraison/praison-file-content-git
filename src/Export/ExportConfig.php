@@ -393,7 +393,7 @@ class ExportConfig {
         $filename = str_replace('{id}', $postData['ID'] ?? 0, $filename);
         
         // Ensure .md extension
-        if (!str_ends_with($filename, '.md')) {
+        if (substr($filename, -3) !== '.md') {
             $filename .= '.md';
         }
         
@@ -430,7 +430,7 @@ class ExportConfig {
      */
     private function sanitizeFilename($filename) {
         // Remove .md extension temporarily
-        $hasExtension = str_ends_with($filename, '.md');
+        $hasExtension = (substr($filename, -3) === '.md');
         if ($hasExtension) {
             $filename = substr($filename, 0, -3);
         }

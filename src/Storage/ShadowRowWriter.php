@@ -189,6 +189,7 @@ class ShadowRowWriter {
 		if ( empty( $slug ) ) {
 			return 0;
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct slug lookup required for fresh shadow post upsert.
 		$id = (int) $wpdb->get_var( $wpdb->prepare(
 			"SELECT ID FROM {$wpdb->posts} "
 			. "WHERE post_type = %s AND post_name = %s "
@@ -244,7 +245,7 @@ class ShadowRowWriter {
 		if ( ! $ts ) {
 			return $gmt ? gmdate( 'Y-m-d H:i:s' ) : current_time( 'mysql' );
 		}
-		return $gmt ? gmdate( 'Y-m-d H:i:s', $ts ) : date( 'Y-m-d H:i:s', $ts );
+		return gmdate( 'Y-m-d H:i:s', $ts );
 	}
 
 	/**

@@ -578,6 +578,7 @@ class Bootstrap {
         // If no file-based posts, return database posts as-is
         if (empty($file_posts)) {
             if (get_option('praisonpress_qm_logging')) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Query Monitor third-party logging hook.
                 do_action('qm/debug', sprintf(
                     '[PraisonPress] DB fallback for "%s" (post_type=%s)',
                     $query->get('name') ?: $query->get('pagename') ?: 'archive',
@@ -591,6 +592,7 @@ class Bootstrap {
         // This happens when WordPress hasn't queried the database yet
         if ($posts === null) {
             if (get_option('praisonpress_qm_logging')) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Query Monitor third-party logging hook.
                 do_action('qm/info', sprintf(
                     '[PraisonPress] ✅ HEADLESS: Serving %d post(s) from Git files (post_type=%s, slug=%s)',
                     count($file_posts),
@@ -606,6 +608,7 @@ class Bootstrap {
         // MERGE: Combine database posts with file-based posts
         // File-based posts take precedence for duplicate slugs
         if (get_option('praisonpress_qm_logging')) {
+            // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Query Monitor third-party logging hook.
             do_action('qm/info', sprintf(
                 '[PraisonPress] ✅ HEADLESS+MERGE: %d file post(s) + %d DB post(s) (post_type=%s)',
                 count($file_posts),
@@ -683,13 +686,13 @@ class Bootstrap {
                 continue;
             }
             $placeholders = implode( ',', array_fill( 0, count( $slugs ), '%s' ) );
-            $sql = $wpdb->prepare(
-                "SELECT ID, post_name FROM {$wpdb->posts} "
-                . "WHERE post_type = %s AND post_name IN ($placeholders) "
-                . "AND post_status NOT IN ('auto-draft','trash','inherit')",
-                array_merge( [ $post_type ], $slugs )
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Dynamic %s placeholder list; results cached via wp_cache_set().
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT ID, post_name FROM {$wpdb->posts} WHERE post_type = %s AND post_name IN ({$placeholders}) AND post_status NOT IN ('auto-draft','trash','inherit')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+                    array_merge( [ $post_type ], $slugs )
+                )
             );
-            $rows = $wpdb->get_results( $sql );
             $resolved_slugs = [];
             if ( $rows ) {
                 foreach ( $rows as $row ) {
@@ -1352,6 +1355,7 @@ repository_url = "https://github.com/MervinPraison/PraisonPressContent"</pre>
         wp_safe_redirect(add_query_arg([
             'page' => 'praison-settings',
             'index_rebuilt' => $result ? '1' : '0',
+            '_wpnonce' => wp_create_nonce('praison_index_rebuilt_notice'),
         ], admin_url('admin.php')));
         exit;
     }
@@ -1407,8 +1411,8 @@ repository_url = "https://github.com/MervinPraison/PraisonPressContent"</pre>
                     'file'       => basename($file),
                     'slug'       => $slug,
                     'title'      => $meta['title'] ?? ucwords(str_replace('-', ' ', $slug)),
-                    'date'       => $meta['date'] ?? date('Y-m-d H:i:s', filemtime($file)),
-                    'modified'   => date('Y-m-d H:i:s', filemtime($file)),
+                    'date'       => $meta['date'] ?? gmdate('Y-m-d H:i:s', filemtime($file)),
+                    'modified'   => gmdate('Y-m-d H:i:s', filemtime($file)),
                     'status'     => $meta['status'] ?? 'publish',
                     'excerpt'    => $meta['excerpt'] ?? '',
                     'categories' => $meta['categories'] ?? [],

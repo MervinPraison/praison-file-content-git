@@ -1,48 +1,27 @@
-# WordPress
-.htaccess
-
-# Environment files
-.env
-.env.*
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
+# OS & IDE
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
 
-# Logs
-*.log
-debug.log
-
-# Temporary files
-*.tmp
-*.bak
-*.cache
-
-# Node (if using build tools)
+# Dependencies & Build Artifacts
 node_modules/
-package-lock.json
-
-# Composer
-/vendor/
-composer.lock
-site-config.ini
-export-config.ini
-
-*.bak
-
-# SVN deploy directory (created by publish script)
-.svn-deploy/
-
-# Distribution zip files
+vendor/
+dist/
+build/
 *.zip
-!.wordpress-org/*.zip
+*.log
 
-# Keep .env.example but ignore .env
+# Environment & Local Secrets
+.env
+.env.*
 !.env.example
+
+# Testing & Coverage
+.phpunit.result.cache
+coverage/
+test-results/
+playwright-report/
+
+# SVN
+.svn/

@@ -205,26 +205,46 @@ class IndexManager {
     }
 
     /**
-     * Atomic write with flock to prevent concurrent corruption.
+     * Atomic write with WordPress option lock and WP_Filesystem move to prevent concurrent corruption.
      */
     private static function atomicWrite( string $indexFile, array $index, string $dir ): bool {
-        $lockFile = $indexFile . '.lock';
-        $lock     = fopen( $lockFile, 'w' );
+        global $wp_filesystem;
+        if ( empty( $wp_filesystem ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            WP_Filesystem();
+        }
+        if ( ! $wp_filesystem ) {
+            return false;
+        }
 
-        if ( ! $lock || ! flock( $lock, LOCK_EX ) ) {
-            if ( $lock ) fclose( $lock );
+        $lockOption = 'praison_index_lock_' . md5( $indexFile );
+        $acquired   = add_option( $lockOption, time(), '', 'no' );
+        if ( ! $acquired ) {
+            $lockTime = (int) get_option( $lockOption, 0 );
+            if ( $lockTime > 0 && ( time() - $lockTime ) > 30 ) {
+                delete_option( $lockOption );
+                $acquired = add_option( $lockOption, time(), '', 'no' );
+            }
+        }
+        if ( ! $acquired ) {
             return false;
         }
 
         try {
             $tmpFile = $indexFile . '.tmp.' . getmypid();
             $json    = wp_json_encode( $index, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
-            file_put_contents( $tmpFile, $json );
-            rename( $tmpFile, $indexFile );
-            touch( $dir ); // Signal CacheManager.
+            if ( ! $wp_filesystem->put_contents( $tmpFile, $json, FS_CHMOD_FILE ) ) {
+                return false;
+            }
+            if ( ! $wp_filesystem->move( $tmpFile, $indexFile, true ) ) {
+                wp_delete_file( $tmpFile );
+                return false;
+            }
+            $wp_filesystem->touch( $dir ); // Signal CacheManager.
 
             // QM logging.
             if ( get_option( 'praisonpress_qm_logging' ) ) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Query Monitor third-party logging hook.
                 do_action( 'qm/info', sprintf(
                     '[PraisonPress] Index updated: %d entries in %s',
                     count( $index ),
@@ -234,8 +254,7 @@ class IndexManager {
 
             return true;
         } finally {
-            flock( $lock, LOCK_UN );
-            fclose( $lock );
+            delete_option( $lockOption );
         }
     }
 }

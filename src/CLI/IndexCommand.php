@@ -146,8 +146,15 @@ class IndexCommand {
         $index_file = $dir . '/_index.json';
         file_put_contents( $index_file, wp_json_encode( $index, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 
-        // Touch the directory so CacheManager picks up the change.
-        touch( $dir );
+        // Touch the directory via WP_Filesystem so CacheManager picks up the change.
+        global $wp_filesystem;
+        if ( empty( $wp_filesystem ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            WP_Filesystem();
+        }
+        if ( $wp_filesystem ) {
+            $wp_filesystem->touch( $dir );
+        }
 
         \WP_CLI::success( sprintf(
             '[%s] Indexed %d file(s) → %s',

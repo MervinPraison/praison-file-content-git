@@ -1,68 +1,85 @@
-# Files and directories to exclude from WordPress.org distribution
-# Used with: wp dist-archive
+# Portable .distignore (verified identical in wp-cli/dist-archive-command AND 10up rsync --exclude-from)
+# Rules: NO '!' negation, NO inline comments, NO trailing '/*', NO '**' globstar.
 
-# Version control
-.git
-.gitignore
-.gitattributes
+# VCS & CI
+/.git
+/.github
+/.gitignore
+/.gitattributes
+/.distignore
+/.travis.yml
+/.gitlab-ci.yml
 
-# IDE and editor files
-.vscode
-.idea
-*.swp
-*.swo
-*~
-
-# OS files
+# AI / IDE / OS
+/.vscode
+/.idea
+/.claude
+/.cursor
 .DS_Store
 Thumbs.db
 
-# Development files
-node_modules
-package.json
-package-lock.json
-composer.json
-composer.lock
-vendor
+# Env & Secrets
+/.env
+/.env.example
+/.env.local
+/.svn-deploy
 
-# Build and config files
-create-zip.sh
-.distignore
+# Docs & Markdown (readme.txt is preserved)
+/README.md
+/AGENTS.md
+/CHANGELOG.md
+/CONTRIBUTING.md
+/SECURITY.md
+/WORDPRESS-ORG-CHECKLIST.md
+/check.md
+/setup.md
+/docs
+/mkdocs.yml
+/aiui.yaml
+/aiui.template.yaml
 
-# Config files (not permitted in WordPress.org)
-*.ini
-*.ini.example
-site-config.ini
-site-config.ini.example
-export-config.ini
-export-config.ini.example
+# WP.org Storefront Assets (deployed to SVN /assets, never inside plugin trunk/)
+/.wordpress-org
+/assets-wporg
 
-# Development documentation (keep only readme.txt)
-COLLABORATIVE_EDITING.md
-DEPLOYMENT-GUIDE.md
-GITHUB_OAUTH_SETUP.md
-README.md
-
-# Backup files
+# Packaging, Scripts & Tests
+/tests
+/scripts
+/dist
+/build
+/release.sh
+/build-zip.sh
+/deploy.sh
+/publish.sh
+*.sh
+*.zip
+*.log
 *.bak
 *.tmp
-*.cache
-*.log
 
-# Development scripts
-create-my-submissions-page.php
+# Dev Tooling & Dependencies
+/node_modules
+/vendor
+/composer.json
+/composer.lock
+/package.json
+/package-lock.json
+/gulpfile.js
+/phpcs.xml
+/phpcs.xml.dist
+/phpstan.neon
+/phpstan.neon.dist
+/phpunit.xml
+/phpunit.xml.dist
+/playwright.config.js
 
-# CI/CD and automation
-.github
-.gitlab-ci.yml
-.wordpress-org
-scripts/bump-version.sh
-scripts/publish.sh
-
-# Version file (version is in plugin header)
-version.txt
-
-# Environment files
-.env
-.env.example
-.svn-deploy
+# Plugin-specific exclusions
+*.ini
+*.ini.example
+/site-config.ini
+/create-my-submissions-page.php
+/version.txt
+/PERFORMANCE.md
+/COLLABORATIVE_EDITING.md
+/DEPLOYMENT-GUIDE.md
+/GITHUB_OAUTH_SETUP.md
