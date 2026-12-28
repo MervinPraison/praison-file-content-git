@@ -10,10 +10,35 @@ site:
     preset: paper
     radius: md
     mode: system
-  description: Git-based WordPress content loader - Markdown, JSON, YAML without database
-    writes
+  description: Git-based WordPress content loader - Markdown, JSON, YAML without database writes
 seo:
   siteUrl: https://wpgit.praison.ai
+  siteType: content
+  titleTemplate: '%s | %s'
+  ogImages: true
+  twitter:
+    handle: '@MervinPraison'
+  contentSignals:
+    search: true
+    aiInput: true
+    aiTrain: true
+  organization:
+    name: PraisonAI
+    url: https://praison.ai
+    description: Git-based WordPress content loader - Markdown, JSON, YAML without database writes
+    logo: /og/docs/index.png
+    email: contact@praison.com
+    contactUrl: https://github.com/MervinPraison/praison-file-content-git/issues
+    address:
+      addressCountry: GB
+    sameAs:
+    - https://github.com/MervinPraison/praison-file-content-git
+    - https://wordpress.org/plugins/praison-file-content-git/
+    - https://x.com/MervinPraison
+    - https://youtube.com/@MervinPraison
+  robots:
+    index: true
+    follow: true
 navigation:
   tabs:
   - tab: Docs
@@ -46,6 +71,12 @@ navigation:
       - guides/troubleshooting
       icon: book-open
       prefix: guides
+    - group: Info
+      icon: info
+      pages:
+      - about
+      - contact
+      - privacy
 navbar:
   primary:
     type: button
@@ -53,10 +84,21 @@ navbar:
     href: /docs/getting-started/installation
   links:
   - label: GitHub
-    href: https://github.com/MervinPraison/wp-git-posts
+    href: https://github.com/MervinPraison/praison-file-content-git
 footer:
   socials:
-    github: https://github.com/MervinPraison/wp-git-posts
+    github: https://github.com/MervinPraison/praison-file-content-git
+  links:
+  - header: Project
+    items:
+    - label: About
+      href: /docs/about
+    - label: Contact
+      href: /docs/contact
+    - label: Privacy Policy
+      href: /docs/privacy
+    - label: GitHub
+      href: https://github.com/MervinPraison/praison-file-content-git
 search:
   enabled: true
   provider: fusejs
@@ -96,3 +138,10 @@ components:
 routes:
 - match: /docs/**
   template: docs
+redirects:
+- source: /about
+  destination: /docs/about
+- source: /contact
+  destination: /docs/contact
+- source: /privacy
+  destination: /docs/privacy
